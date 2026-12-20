@@ -1,10 +1,16 @@
 import argparse
-from ontotrace.connectors.sqlite import scan_sqlite
 import sqlite3
+import tomllib
+
+from ontotrace.catalogue import build_entries, load_notes, search_entries
+from ontotrace.connectors.sqlite import scan_sqlite
+
 
 def main():
     parser = argparse.ArgumentParser(description="Scan a SQLite database and output its schema.")
     parser.add_argument("db_path", help="Path to the SQLite database file")
+    parser.add_argument("--notes", help="Path to a catalogue file (TOML)")
+    parser.add_argument("--search", help="Words to look for")
     args = parser.parse_args()
 
     try:
@@ -12,7 +18,32 @@ def main():
     except sqlite3.Error as e:
         print(f"Error scanning database: {e}")
         exit(1)
-    
+
+    if args.search:
+        try:
+            notes = load_notes(args.notes) if args.notes else {}
+        except (OSError, tomllib.TOMLDecodeError) as e:
+            print(f"Error reading notes: {e}")
+            exit(1)
+
+        entries = build_entries(source, notes)
+        matches = search_entries(entries, args.search)
+
+        if not matches:
+            print("No matches found.")
+        for entry in matches:
+            print(f"{entry.table}.{entry.column} ({entry.type})")
+            print(f"  Description: {entry.description or 'missing'}")
+            print(f"  Grain: {entry.grain or 'missing'}")
+            print(f"  Source: {entry.source}")
+
+        undocumented = [entry for entry in entries if entry.description is None]
+        if args.notes and undocumented:
+            print("\nColumns without a description:")
+            for entry in undocumented:
+                print(f"  {entry.table}.{entry.column}")
+        return
+
     for table in source.tables:
         print(table.name)
         for column in table.columns:
@@ -24,5 +55,7 @@ def main():
                 local = ", ".join(fk.local_column_names)
                 target = ", ".join(fk.target_column_names)
                 print(f"    {local} -> {fk.target_table}({target})")
+
+
 if __name__ == "__main__":
     main()

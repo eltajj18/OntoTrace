@@ -1,0 +1,42 @@
+# Descriptions of the banking demo database.
+# customers.customer_id is left undocumented on purpose, to show how gaps are reported.
+
+[customers]
+description = "People or organisations that hold accounts."
+grain = "One row per customer."
+
+
+[accounts]
+description = "Accounts and the customer each one is linked to."
+grain = "One row per account."
+
+[accounts.columns.account_id]
+description = "Identifies the account."
+terms = ["id", "identifier", "account key"]
+
+[accounts.columns.customer_id]
+description = "The customer linked to the account."
+terms = ["id", "identifier", "customer key", "holder"]
+
+
+[transactions]
+description = "Money moving in or out of an account."
+grain = "One row per transaction."
+
+# "Volume" can mean a count or a sum, so it appears on both columns below.
+[transactions.columns.transaction_id]
+description = "Identifies the transaction. Count it for volume as a number of transactions."
+terms = ["id", "identifier", "count", "volume"]
+
+[transactions.columns.account_id]
+description = "The account the transaction belongs to."
+terms = ["id", "identifier", "account key"]
+
+[transactions.columns.booked_at]
+description = "When the transaction was booked."
+terms = ["date", "booking date", "month"]
+
+# The demo schema doesn't say which currency or sign convention is used.
+[transactions.columns.amount]
+description = "Money moved by the transaction. Sum it for volume as a total value."
+terms = ["money", "value", "sum", "volume"]
