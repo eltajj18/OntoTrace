@@ -1,0 +1,50 @@
+@prefix ot:   <https://example.org/ontotrace#> .
+@prefix bank: <https://example.org/banking#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+bank:PartyIdentifier a ot:Concept ;
+    rdfs:label "Party identifier" .
+
+bank:CustomerIdentifier a ot:Concept ;
+    rdfs:label "Customer identifier" ;
+    rdfs:subClassOf bank:PartyIdentifier .
+
+bank:AccountIdentifier a ot:Concept ;
+    rdfs:label "Account identifier" .
+
+bank:map-accounts-customer-id a ot:Mapping ;
+    ot:table "accounts" ;
+    ot:column "customer_id" ;
+    ot:concept bank:CustomerIdentifier ;
+    ot:status "approved" ;
+    ot:evidence "Declared foreign key to customers.customer_id." .
+
+bank:map-customers-customer-id a ot:Mapping ;
+    ot:table "customers" ;
+    ot:column "customer_id" ;
+    ot:concept bank:CustomerIdentifier ;
+    ot:status "approved" ;
+    ot:evidence "Declared primary key"; .
+
+bank:map-accounts-account-id a ot:Mapping ;
+    ot:table "accounts" ;
+    ot:column "account_id" ;
+    ot:concept bank:AccountIdentifier ;
+    ot:status "approved" ;
+    ot:evidence "Declared primary key"; .
+
+bank:map-transactions-account-id a ot:Mapping ;
+    ot:table "transactions" ;
+    ot:column "account_id" ;
+    ot:concept bank:AccountIdentifier ;
+    ot:status "approved" ;
+    ot:evidence  "Declared foreign key to accounts.account_id." .
+
+
+bank:map-transactions-transaction-id a ot:Mapping ;
+    ot:table "transactions" ;
+    ot:column "transaction_id" ;
+    ot:concept bank:AccountIdentifier ;
+    ot:status "proposed" ;
+    ot:evidence  "Name ends in _id. Not reviewed." .
+ 

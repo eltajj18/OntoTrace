@@ -4,6 +4,7 @@ import tomllib
 
 from ontotrace.catalogue import build_entries, load_notes, search_entries
 from ontotrace.connectors.sqlite import scan_sqlite
+from ontotrace.graph import find_columns, find_problems, load_graph
 
 
 def main():
@@ -11,6 +12,8 @@ def main():
     parser.add_argument("db_path", help="Path to the SQLite database file")
     parser.add_argument("--notes", help="Path to a catalogue file (TOML)")
     parser.add_argument("--search", help="Words to look for")
+    parser.add_argument("--concepts", help="Path to a concepts file (TTL)")
+    parser.add_argument("--concept", help="The label to find")
     args = parser.parse_args()
 
     try:
@@ -44,6 +47,34 @@ def main():
                 print(f"  {entry.table}.{entry.column}")
         return
 
+
+
+    
+    if args.concept:
+        if not args.concepts:
+            print("Use --concepts to say which concepts file to read.")
+            exit(1)
+        try:
+            concepts = load_graph(args.concepts) 
+        except (OSError, SyntaxError) as e:  
+            print(f"Error reading concepts: {e}")
+            exit(1)
+
+        matches = find_columns(concepts, args.concept)
+
+        if not matches:
+            print("No matches found.")
+        for table, column, concept, evidence in matches:
+            print(f"{table}.{column} ({concept})")
+            print(f"  Evidence: {evidence or 'missing'}")
+
+        problems = find_problems(concepts, source)
+        if problems:
+            print("\nProblems found:")
+            for problem in problems:
+                print(f"  {problem}")
+        return
+    
     for table in source.tables:
         print(table.name)
         for column in table.columns:
