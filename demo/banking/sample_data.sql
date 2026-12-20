@@ -7,3 +7,7 @@ INSERT INTO transactions (transaction_id, account_id, booked_at, amount) VALUES
     ('T4', 'A1', '2026-02-03', 100),
     ('T5', 'A2', '2026-01-15', 500),
     ('T6', 'A2', '2026-02-10', 250);
+
+INSERT INTO loans (loan_id, account_id, guarantor_ref) VALUES 
+    ('L1', 'A1', 'C2'),
+    ('L2', 'A2', NULL);

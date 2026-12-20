@@ -4,7 +4,7 @@ FIND_COLUMNS = """
 PREFIX ot:   <https://example.org/ontotrace#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?table ?column ?conceptLabel ?evidence
+SELECT ?table ?column ?conceptLabel ?evidence ?schemeLabel
 WHERE {
     # 1. Find the concept the user asked for, ignoring upper and lower case
     ?searched rdfs:label ?searchedLabel .
@@ -19,7 +19,8 @@ WHERE {
              ot:status "approved" ;
              ot:table ?table ;
              ot:column ?column ;
-             ot:evidence ?evidence .
+             ot:evidence ?evidence;
+             OPTIONAL { ?mapping ot:scheme ?scheme . ?scheme rdfs:label ?schemeLabel } .
 }
 ORDER BY ?table ?column
 """

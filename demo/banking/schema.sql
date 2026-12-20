@@ -11,3 +11,9 @@ CREATE TABLE transactions (
     booked_at      TEXT NOT NULL,
     amount         NUMERIC NOT NULL
 );
+
+CREATE TABLE loans (
+    loan_id TEXT PRIMARY KEY,
+    account_id     TEXT NOT NULL REFERENCES accounts(account_id),
+    guarantor_ref      TEXT
+);

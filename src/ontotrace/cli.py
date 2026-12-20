@@ -64,9 +64,11 @@ def main():
 
         if not matches:
             print("No matches found.")
-        for table, column, concept, evidence in matches:
+        
+        for table, column, concept, evidence, scheme in matches:
             print(f"{table}.{column} ({concept})")
             print(f"  Evidence: {evidence or 'missing'}")
+            print(f"  ID scheme: {scheme or 'not recorded'}")
 
         problems = find_problems(concepts, source)
         if problems:
