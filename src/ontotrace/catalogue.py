@@ -24,7 +24,7 @@ def words(text):
 
 
 def build_entries(source, notes):
-    
+
     entries = []
     for table in source.tables:
         table_notes = notes.get(table.name, {})
@@ -47,6 +47,8 @@ def build_entries(source, notes):
     return entries
 def search_entries(entries, query):
     query_words = words(query)
+    if not query_words:
+        return []
     matches = []
     for entry in entries:
         text = " ".join([entry.column, entry.description or "", *entry.terms])
