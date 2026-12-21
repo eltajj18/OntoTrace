@@ -6,7 +6,7 @@ from ontotrace.catalogue import build_entries, load_notes, search_entries
 from ontotrace.connectors.sqlite import scan_sqlite
 from ontotrace.graph import find_columns, find_problems, load_graph
 from ontotrace.joins import check_join
-
+from ontotrace.profiling import profile_join
 
 def column_exists(source, name):
     table_name, _, column_name = name.partition(".")
@@ -116,6 +116,10 @@ def main():
 
         print(f"Join {left} -> {right}: {status}")
         print(f"  Reason: {reason}")
+
+        profile = profile_join(args.db_path, left, right)
+        print(f"  Matched: {profile['matched']} of {profile['rows_with_value']} rows with a value")
+        print(f"  Cardinality: {profile['cardinality']}")
         return
 
 
