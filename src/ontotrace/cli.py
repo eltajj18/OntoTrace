@@ -7,6 +7,15 @@ from ontotrace.connectors.sqlite import scan_sqlite
 from ontotrace.graph import find_columns, find_problems, load_graph
 from ontotrace.joins import check_join
 
+
+def column_exists(source, name):
+    table_name, _, column_name = name.partition(".")
+    for table in source.tables:
+        if table.name == table_name:
+            return any(column.name == column_name for column in table.columns)
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser(description="Scan a SQLite database and output its schema.")
     parser.add_argument("db_path", help="Path to the SQLite database file")
@@ -91,6 +100,14 @@ def main():
             exit(1)
 
         left, right = args.join
+        for name in (left, right):
+            if "." not in name:
+                print(f"Write {name} as table.column.")
+                exit(1)
+            if not column_exists(source, name):
+                print(f"{name} is not a column in {args.db_path}.")
+                exit(1)
+
         try:
             status, reason = check_join(concepts, left, right)
         except ValueError:
