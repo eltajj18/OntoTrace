@@ -1,5 +1,7 @@
 from rdflib import Graph, Literal, Namespace, RDF
 
+OT = Namespace("https://example.org/ontotrace#")
+
 FIND_COLUMNS = """
 PREFIX ot:   <https://example.org/ontotrace#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -36,7 +38,6 @@ def find_columns(graph, label):
 
 
 def find_problems(graph,source):
-    OT = Namespace("https://example.org/ontotrace#")
     problems = []
     for mapping in graph.subjects(RDF.type, OT.Mapping):
         table = graph.value(mapping, OT.table)

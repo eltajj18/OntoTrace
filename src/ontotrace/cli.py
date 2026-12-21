@@ -5,7 +5,7 @@ import tomllib
 from ontotrace.catalogue import build_entries, load_notes, search_entries
 from ontotrace.connectors.sqlite import scan_sqlite
 from ontotrace.graph import find_columns, find_problems, load_graph
-
+from ontotrace.joins import check_join
 
 def main():
     parser = argparse.ArgumentParser(description="Scan a SQLite database and output its schema.")
@@ -14,6 +14,9 @@ def main():
     parser.add_argument("--search", help="Words to look for")
     parser.add_argument("--concepts", help="Path to a concepts file (TTL)")
     parser.add_argument("--concept", help="The label to find")
+    parser.add_argument("--join", nargs=2, metavar=("LEFT", "RIGHT"), help="Two columns to check, as table.column")
+
+    
     args = parser.parse_args()
 
     try:
@@ -76,7 +79,29 @@ def main():
             for problem in problems:
                 print(f"  {problem}")
         return
-    
+    if args.join:
+
+        if not args.concepts:
+            print("Use --concepts to say which concepts file to read.")
+            exit(1)
+        try:
+            concepts = load_graph(args.concepts) 
+        except (OSError, SyntaxError) as e:  
+            print(f"Error reading concepts: {e}")
+            exit(1)
+
+        left, right = args.join
+        try:
+            status, reason = check_join(concepts, left, right)
+        except ValueError:
+            print("Write columns as table.column.")
+            exit(1)
+
+        print(f"Join {left} -> {right}: {status}")
+        print(f"  Reason: {reason}")
+        return
+
+
     for table in source.tables:
         print(table.name)
         for column in table.columns:
