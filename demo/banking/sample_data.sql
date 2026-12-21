@@ -11,3 +11,7 @@ INSERT INTO transactions (transaction_id, account_id, booked_at, amount) VALUES
 INSERT INTO loans (loan_id, account_id, guarantor_ref) VALUES 
     ('L1', 'A1', 'C2'),
     ('L2', 'A2', NULL);
+
+INSERT INTO crm_contacts (client_ref, email_opt_in) VALUES 
+    ('C1', TRUE),
+    ('C2', FALSE);

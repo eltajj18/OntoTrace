@@ -22,6 +22,10 @@ bank:CoreBankingNumber a ot:IdentifierScheme ;
 bank:LoanSystemNumber a ot:IdentifierScheme ;
     rdfs:label "Loan system party number" .
 
+bank:CrmClientNumber a ot:IdentifierScheme ;
+    rdfs:label "CRM client number".
+
+
 bank:map-loans-guarantor-ref a ot:Mapping ;
     ot:table "loans" ;
     ot:column "guarantor_ref" ;

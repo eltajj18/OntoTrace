@@ -40,3 +40,15 @@ terms = ["date", "booking date", "month"]
 [transactions.columns.amount]
 description = "Money moved by the transaction. Sum it for volume as a total value."
 terms = ["money", "value", "sum", "volume"]
+
+[crm_contacts]
+description = "Contacts from the CRM system."
+grain = "One row per CRM contact."
+
+[crm_contacts.columns.client_ref]
+description = "The CRM reference for a client."
+terms = ["client", "customer", "identifier"]
+
+[crm_contacts.columns.email_opt_in]
+description = "Whether the contact agreed to receive emails."
+terms = ["marketing", "consent"]

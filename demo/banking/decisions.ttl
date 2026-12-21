@@ -1,0 +1,10 @@
+@prefix ot: <https://example.org/ontotrace#> .
+
+ot:decision-crm_contacts-client_ref a ot:Mapping ;
+    ot:column "client_ref" ;
+    ot:concept <https://example.org/banking#CustomerIdentifier> ;
+    ot:evidence "Accepted by a reviewer." ;
+    ot:scheme <https://example.org/banking#CrmClientNumber> ;
+    ot:status "approved" ;
+    ot:table "crm_contacts" .
+

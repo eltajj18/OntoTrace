@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from rdflib import Graph, Literal, Namespace, RDF
 
 OT = Namespace("https://example.org/ontotrace#")
@@ -26,11 +28,12 @@ WHERE {
 }
 ORDER BY ?table ?column
 """
-def load_graph(path):
+def load_graph(*paths):
     g = Graph()
-    g.parse(path, format="turtle")
+    for path in paths:
+        if path and Path(path).exists():
+            g.parse(path, format="turtle")
     return g
-
 def find_columns(graph, label): 
 
     rows = graph.query(FIND_COLUMNS, initBindings={"wanted": Literal(label)})

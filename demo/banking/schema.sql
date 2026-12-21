@@ -17,3 +17,7 @@ CREATE TABLE loans (
     account_id     TEXT NOT NULL REFERENCES accounts(account_id),
     guarantor_ref      TEXT
 );
+CREATE TABLE crm_contacts (
+    client_ref TEXT PRIMARY KEY,
+    email_opt_in BOOLEAN NOT NULL
+);
