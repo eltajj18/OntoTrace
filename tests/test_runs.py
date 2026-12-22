@@ -3,9 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from ontotrace.runs import compare_runs, owner_match_stats
+from ontotrace.runs import compare_runs, owner_match_stats, preview_repair
 
-INCIDENT_SQL = Path(__file__).parent.parent / "demo" / "incident" / "incident.sql"
+INCIDENT_DIR = Path(__file__).parent.parent / "demo" / "incident"
+INCIDENT_SQL = INCIDENT_DIR / "incident.sql"
+NEGATIVE_SQL = INCIDENT_DIR / "negative.sql"
 
 
 @pytest.fixture
@@ -82,3 +84,41 @@ def test_comparing_a_run_with_itself_shows_no_change(db_path):
     changes = compare_runs(db_path, "run_2", "run_2")["changes"]
 
     assert set(changes.values()) == {0}
+
+
+@pytest.fixture
+def negative_db_path(db_path):
+    # Same data, plus 00101 as a separate, valid CRM party
+    conn = sqlite3.connect(db_path)
+    conn.executescript(NEGATIVE_SQL.read_text())
+    conn.close()
+    return db_path
+
+
+def test_safe_repair_restores_the_matches(db_path):
+    preview = preview_repair(db_path, "run_2")
+
+    assert preview["safe"] is True
+    assert preview["collisions"] == 0
+    after = preview["after_fix"]
+    assert (after["matched"], after["missing"], after["distinct_matched"]) == (4, 0, 3)
+
+
+def test_repair_is_refused_when_it_would_merge_parties(negative_db_path):
+    preview = preview_repair(negative_db_path, "run_2")
+
+    assert preview["safe"] is False
+    assert preview["collisions"] == 1
+    assert "after_fix" not in preview
+    assert "merge" in preview["reason"]
+
+
+@pytest.mark.parametrize("run_id", ["run_1", "run_2"])
+def test_preview_never_changes_the_original(db_path, run_id):
+    before = db_path.read_bytes()
+
+    preview_repair(db_path, run_id)
+
+    assert db_path.read_bytes() == before
+    assert owner_match_stats(db_path, "run_2")["matched"] == 2  # the raw input still has the padded IDs
+

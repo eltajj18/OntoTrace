@@ -28,7 +28,7 @@ def main():
     parser.add_argument("--reject", nargs=2, metavar=("TABLE.COLUMN", "CONCEPT"), help="Reject a mapping for a column")
     parser.add_argument("--scheme", help="Identifier scheme label to record with --accept")
     parser.add_argument("--ask", help="Ask a question about the data in plain language")
-
+    parser.add_argument("--lineage", help="Path to a lineage file (TTL)")
     args = parser.parse_args()
 
     try:
@@ -175,13 +175,8 @@ def main():
     if args.ask:
         from dotenv import load_dotenv 
         load_dotenv()
-        if not args.concepts or not args.notes:
-            print("Use --concepts and --notes to say which files to read.")
-            exit(1)
-        
-        
-        context = Context(args.db_path, args.notes, args.concepts, args.decisions)
-    
+ 
+        context = Context(args.db_path, args.notes, args.concepts, args.decisions, args.lineage)    
 
         # Run run_agent(args.ask, AnthropicModel(), context) and print the answer.
         answer = run_agent(args.ask, AnthropicModel(), context)

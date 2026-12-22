@@ -1,6 +1,7 @@
 import sqlite3
 from pathlib import Path
-
+import shutil
+import tempfile
 OWNER_MATCH_SQL = """
 SELECT COUNT(*),
        SUM(p.party_id IS NOT NULL),
@@ -29,7 +30,6 @@ def owner_match_stats(db_path, run_id):
         "distinct_matched": distinct or 0
     }
 
-# compare_runs(db_path, run_a, run_b) in runs.py calls owner_match_stats for both runs and returns them side by side, with the change in each count.
 def compare_runs(db_path, run_a, run_b):
     stats_a = owner_match_stats(db_path, run_a)
     stats_b = owner_match_stats(db_path, run_b)
@@ -46,3 +46,51 @@ def compare_runs(db_path, run_a, run_b):
     }
 
     return comparison
+
+
+def preview_repair(db_path, run_id):
+    # Check for collisions in the CRM parties after stripping leading zeros
+    uri = Path(db_path).resolve().as_uri() + "?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    try:
+        collision_count = conn.execute("""
+            SELECT COUNT(*)
+            FROM (
+                SELECT LTRIM(party_id, '0') AS stripped_id
+                FROM crm_parties
+                GROUP BY stripped_id
+                HAVING COUNT(*) > 1
+            ) AS collisions
+        """).fetchone()[0]
+    finally:
+        conn.close()
+
+    if collision_count > 0:
+        return {"safe": False, "collisions": collision_count,"reason": f"{collision_count} group(s) of CRM party IDs become identical without leading zeros, so stripping them could merge different parties."}
+
+
+    with tempfile.TemporaryDirectory() as tmpdirname:
+        temp_db_path = Path(tmpdirname) / Path(db_path).name
+        shutil.copy(db_path, temp_db_path)
+
+        # Strip leading zeros from party_ref for the specified run_id in the temporary copy
+        temp_conn = sqlite3.connect(temp_db_path)
+        try:
+            temp_conn.execute("""
+                UPDATE account_links
+                SET party_ref = LTRIM(party_ref, '0')
+                WHERE run_id = ? AND role = 'owner'
+            """, (run_id,))
+            temp_conn.commit()
+        finally:
+            temp_conn.close()
+
+        # Get the stats after the fix on the temporary copy
+        after_fix_stats = owner_match_stats(temp_db_path, run_id)
+
+    return {
+        "safe": True,
+        "collisions": 0,
+        "reason": "No CRM party IDs collide without leading zeros. Preview made on a temporary copy.",
+        "after_fix": after_fix_stats,
+    }

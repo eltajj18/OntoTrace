@@ -1,0 +1,1 @@
+INSERT INTO crm_parties (party_id) VALUES ('00101');

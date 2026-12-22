@@ -1,6 +1,6 @@
 from rdflib import Graph
 
-from ontotrace.lineage import depends_on
+from ontotrace.lineage import depends_on, depends_on_upstream
 
 # A small weather pipeline: two columns -> cleaning step -> metric -> two reports,
 # plus a separate chain that must never be reported as affected
@@ -55,3 +55,17 @@ def test_reports_the_kind_of_each_item():
 def test_label_ignores_case_and_unknown_labels_find_nothing():
     assert labels("clean RAINFALL") == labels("Clean rainfall")
     assert labels("Wind speed") == []
+
+
+def sources(label):
+    graph = Graph().parse(data=LINEAGE, format="turtle")
+    return [item["label"] for item in depends_on_upstream(graph, label)]
+
+
+def test_upstream_finds_the_step_and_columns_behind_a_metric():
+    assert sources("Total rainfall") == ["Clean rainfall", "readings.rain_mm", "readings.station"]
+
+
+def test_upstream_does_not_include_downstream_or_unrelated_items():
+    assert sources("Clean rainfall") == ["readings.rain_mm", "readings.station"]
+    assert sources("Heat report") == ["Average temperature"]
