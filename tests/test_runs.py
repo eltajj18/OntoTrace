@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from ontotrace.runs import owner_match_stats
+from ontotrace.runs import compare_runs, owner_match_stats
 
 INCIDENT_SQL = Path(__file__).parent.parent / "demo" / "incident" / "incident.sql"
 
@@ -68,3 +68,17 @@ def test_missing_database_is_not_created(tmp_path):
         owner_match_stats(path, "run_1")
 
     assert not path.exists()
+
+
+def test_compare_shows_what_changed_between_runs(db_path):
+    comparison = compare_runs(db_path, "run_1", "run_2")
+
+    assert comparison["run_a"]["run_id"] == "run_1"
+    assert comparison["run_b"]["run_id"] == "run_2"
+    assert comparison["changes"] == {"owner_links": 0, "matched": -2, "missing": 2, "distinct_matched": -2}
+
+
+def test_comparing_a_run_with_itself_shows_no_change(db_path):
+    changes = compare_runs(db_path, "run_2", "run_2")["changes"]
+
+    assert set(changes.values()) == {0}

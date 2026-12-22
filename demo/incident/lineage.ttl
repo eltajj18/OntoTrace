@@ -1,0 +1,37 @@
+@prefix ot:   <https://example.org/ontotrace#> .
+@prefix inc:  <https://example.org/incident#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Source columns
+inc:col-account-links-party-ref a ot:Column ;
+    rdfs:label "account_links.party_ref" ;
+    ot:table "account_links" ;
+    ot:column "party_ref" .
+
+inc:col-crm-parties-party-id a ot:Column ;
+    rdfs:label "crm_parties.party_id" ;
+    ot:table "crm_parties" ;
+    ot:column "party_id" .
+
+# The step that matches owner links to CRM parties
+inc:match-owners a ot:Step ;
+    rdfs:label "Match owners to CRM parties" ;
+    rdfs:comment "Exact text match on party_ref = party_id, owner links only." ;
+    ot:dependsOn inc:col-account-links-party-ref , inc:col-crm-parties-party-id .
+
+# What the step produces, and who uses it
+inc:matched-owner-count a ot:Metric ;
+    rdfs:label "Matched owner count" ;
+    ot:dependsOn inc:match-owners .
+
+inc:owner-coverage-report a ot:Report ;
+    rdfs:label "Owner coverage report" ;
+    ot:dependsOn inc:matched-owner-count .
+
+
+inc:monthly-transaction-volume a ot:Metric ;
+    rdfs:label "Monthly transaction volume" .
+
+inc:monthly-volume-report a ot:Report ;
+    rdfs:label "Monthly volume report" ;
+    ot:dependsOn inc:monthly-transaction-volume .

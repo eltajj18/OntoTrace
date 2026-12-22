@@ -28,3 +28,21 @@ def owner_match_stats(db_path, run_id):
         "missing": missing or 0,
         "distinct_matched": distinct or 0
     }
+
+# compare_runs(db_path, run_a, run_b) in runs.py calls owner_match_stats for both runs and returns them side by side, with the change in each count.
+def compare_runs(db_path, run_a, run_b):
+    stats_a = owner_match_stats(db_path, run_a)
+    stats_b = owner_match_stats(db_path, run_b)
+
+    comparison = {
+        "run_a": stats_a,
+        "run_b": stats_b,
+        "changes": {
+            "owner_links": stats_b["owner_links"] - stats_a["owner_links"],
+            "matched": stats_b["matched"] - stats_a["matched"],
+            "missing": stats_b["missing"] - stats_a["missing"],
+            "distinct_matched": stats_b["distinct_matched"] - stats_a["distinct_matched"]
+        }
+    }
+
+    return comparison
