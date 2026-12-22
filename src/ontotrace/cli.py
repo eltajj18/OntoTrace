@@ -9,13 +9,8 @@ from ontotrace.graph import find_columns, find_problems, load_graph
 from ontotrace.joins import check_join
 from ontotrace.profiling import profile_join
 from ontotrace.suggest import suggest_mappings
+from ontotrace.models import column_exists
 
-def column_exists(source, name):
-    table_name, _, column_name = name.partition(".")
-    for table in source.tables:
-        if table.name == table_name:
-            return any(column.name == column_name for column in table.columns)
-    return False
 
 
 def main():

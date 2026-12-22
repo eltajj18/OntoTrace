@@ -1,5 +1,11 @@
 from dataclasses import dataclass
 
+def column_exists(source, name):
+    table_name, _, column_name = name.partition(".")
+    for table in source.tables:
+        if table.name == table_name:
+            return any(column.name == column_name for column in table.columns)
+    return False
 
 @dataclass
 class Column:
