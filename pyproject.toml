@@ -11,3 +11,4 @@ dependencies = ["rdflib"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+llm = ["anthropic", "python-dotenv"]

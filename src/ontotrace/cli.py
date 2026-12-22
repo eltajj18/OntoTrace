@@ -2,6 +2,7 @@ import argparse
 import sqlite3
 import tomllib
 
+
 from ontotrace.catalogue import build_entries, load_notes, search_entries
 from ontotrace.connectors.sqlite import scan_sqlite
 from ontotrace.decisions import record_decision
@@ -10,9 +11,9 @@ from ontotrace.joins import check_join
 from ontotrace.profiling import profile_join
 from ontotrace.suggest import suggest_mappings
 from ontotrace.models import column_exists
-
-
-
+from ontotrace.tools import Context
+from ontotrace.agent import run_agent
+from ontotrace.llm import AnthropicModel
 def main():
     parser = argparse.ArgumentParser(description="Scan a SQLite database and output its schema.")
     parser.add_argument("db_path", help="Path to the SQLite database file")
@@ -26,6 +27,7 @@ def main():
     parser.add_argument("--accept", nargs=2, metavar=("TABLE.COLUMN", "CONCEPT"), help="Accept a mapping for a column")
     parser.add_argument("--reject", nargs=2, metavar=("TABLE.COLUMN", "CONCEPT"), help="Reject a mapping for a column")
     parser.add_argument("--scheme", help="Identifier scheme label to record with --accept")
+    parser.add_argument("--ask", help="Ask a question about the data in plain language")
 
     args = parser.parse_args()
 
@@ -170,7 +172,21 @@ def main():
             print(f"Error recording decision: {e}")
             exit(1)
         return
+    if args.ask:
+        from dotenv import load_dotenv 
+        load_dotenv()
+        if not args.concepts or not args.notes:
+            print("Use --concepts and --notes to say which files to read.")
+            exit(1)
+        
+        
+        context = Context(args.db_path, args.notes, args.concepts, args.decisions)
+    
 
+        # Run run_agent(args.ask, AnthropicModel(), context) and print the answer.
+        answer = run_agent(args.ask, AnthropicModel(), context)
+        print(answer)
+        return
     for table in source.tables:
         print(table.name)
         for column in table.columns:
