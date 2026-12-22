@@ -24,7 +24,10 @@ def to_claude_tools(tools):
 
 SYSTEM_PROMPT = """You help analysts find and understand data in a database.
 Answer only from tool results, and name each column as table.column.
-Never recommend a join that check_join_safety reports as blocked or unknown."""
+Never recommend a join that check_join_safety reports as blocked or unknown.
+If the question could mean different things that would change the result, such as volume as a count of transactions or a sum of amounts,
+ ask which one is meant before answering.
+"""
 
 
 class AnthropicModel:
