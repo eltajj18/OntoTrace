@@ -94,3 +94,14 @@ def preview_repair(db_path, run_id):
         "reason": "No CRM party IDs collide without leading zeros. Preview made on a temporary copy.",
         "after_fix": after_fix_stats,
     }
+
+
+def list_runs(db_path):
+    """The run IDs in the incident database, in order. Read-only."""
+    uri = Path(db_path).resolve().as_uri() + "?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    try:
+        rows = conn.execute("SELECT DISTINCT run_id FROM account_links ORDER BY run_id").fetchall()
+    finally:
+        conn.close()
+    return [run_id for (run_id,) in rows]
